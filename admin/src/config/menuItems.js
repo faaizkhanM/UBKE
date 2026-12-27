@@ -3,7 +3,6 @@ import {
   FaMountain,
   FaProjectDiagram,
   FaLeaf,
-  FaTruckMonster,
   FaUsers,
   FaChartLine,
   FaBriefcase,
@@ -32,11 +31,6 @@ const menuItems = [
     title: "Sustainability",
     icon: FaLeaf,
     path: "/sustainability",
-  },
-  {
-    title: "Equipment",
-    icon: FaTruckMonster,
-    path: "/equipment",
   },
   {
     title: "Employees",
