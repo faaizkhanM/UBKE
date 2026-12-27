@@ -36,6 +36,19 @@ const websiteSettingSchema = new mongoose.Schema(
       },
     },
 
+    // Reporting structure image on /administration. Empty = bundled default.
+    administrationImage: {
+      url: {
+        type: String,
+        default: "",
+      },
+
+      public_id: {
+        type: String,
+        default: "",
+      },
+    },
+
     aboutStats: {
       yearsExperience: {
         type: Number,

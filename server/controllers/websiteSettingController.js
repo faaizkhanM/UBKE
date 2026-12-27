@@ -20,6 +20,9 @@ exports.getWebsiteSettings = async (req, res) => {
 
         }
 
+        // Always revalidate so browser/proxy caches never serve old image URLs
+        res.set("Cache-Control", "no-cache");
+
         res.status(200).json({
 
             success: true,
@@ -197,6 +200,100 @@ exports.uploadHeroVideo = async (req, res) => {
     catch (err) {
 
         console.error(err);
+
+        res.status(500).json({
+
+            success: false,
+
+            message: err.message,
+
+        });
+
+    }
+
+};
+
+// ======================================
+// Upload Administration Image
+// ======================================
+
+const destroyImage = async (public_id) => {
+
+    if (!public_id) return;
+
+    try {
+
+        await cloudinary.uploader.destroy(public_id);
+
+    }
+
+    catch (err) {
+
+        console.error("Failed to delete Cloudinary image:", err);
+
+    }
+
+};
+
+exports.uploadAdministrationImage = async (req, res) => {
+
+    if (!req.file) {
+
+        return res.status(400).json({
+
+            success: false,
+
+            message: "Please select an image.",
+
+        });
+
+    }
+
+    // Cloudinary gives every upload a new public_id, so the URL always changes
+    const newImage = {
+
+        url: req.file.path,
+
+        public_id: req.file.filename,
+
+    };
+
+    try {
+
+        let settings = await WebsiteSetting.findOne();
+
+        if (!settings) {
+
+            settings = await WebsiteSetting.create({});
+
+        }
+
+        const oldPublicId = settings.administrationImage?.public_id;
+
+        settings.administrationImage = newImage;
+
+        await settings.save();
+
+        // Delete the old image only once the new one is saved
+        await destroyImage(oldPublicId);
+
+        res.status(200).json({
+
+            success: true,
+
+            message: "Administration image updated successfully.",
+
+            administrationImage: settings.administrationImage,
+
+        });
+
+    }
+
+    catch (err) {
+
+        console.error(err);
+
+        await destroyImage(newImage.public_id);
 
         res.status(500).json({
 

@@ -183,3 +183,43 @@
     box-shadow:0 5px 18px rgba(0,0,0,.15);
 
 }
+
+/* ================= ADMINISTRATION IMAGE ================= */
+
+.administration-image-preview {
+    margin: 18px 0 0;
+}
+
+.administration-image-preview figcaption {
+    margin-bottom: 8px;
+    font-weight: 600;
+    color: #444;
+}
+
+.administration-image-preview img {
+    display: block;
+    max-width: 100%;
+    max-height: 480px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+.administration-image-help {
+    margin: 0 0 16px;
+    color: #666;
+}
+
+.administration-image-status {
+    margin: 14px 0 0;
+    font-weight: 600;
+    color: #1e7a46;
+}
+
+.administration-image-status.error {
+    color: #b42318;
+}
+
+.settings-card .save-btn:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}

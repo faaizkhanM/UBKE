@@ -6,16 +6,18 @@ import MainLayout from "../../layouts/MainLayout";
 import OrganizationHierarchy from "../../components/administration/OrganizationHierarchy";
 
 import { getEmployees } from "../../services/employeeService";
+import { getWebsiteSettings } from "../../services/websiteSettingService";
 
 import "./Administration.css";
 
 import heroBanner from "../../assets/images/administration/administration-hero.jpg";
-import employeeRoutingMap from "../../assets/images/Capture.PNG";
+import defaultStructureImage from "../../assets/images/administration/ubke-leadership-structure.png";
 import chitralAdministrativeMap from "../../assets/images/Capture2.PNG";
 
 export default function Administration() {
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [structureImage, setStructureImage] = useState(defaultStructureImage);
 
   useEffect(() => {
     fetchEmployees();
@@ -25,9 +27,20 @@ export default function Administration() {
     try {
       setLoading(true);
 
-      const data = await getEmployees();
+      // A settings failure must not hide the employees; the default image is used
+      const [data, settingsData] = await Promise.all([
+        getEmployees(),
+        getWebsiteSettings().catch((err) => {
+          console.error("Failed to load website settings:", err);
+          return null;
+        }),
+      ]);
 
       setEmployees(data.employees || []);
+      setStructureImage(
+        settingsData?.settings?.administrationImage?.url ||
+          defaultStructureImage
+      );
     } catch (err) {
       console.error("Failed to load employees:", err);
     } finally {
@@ -114,8 +127,9 @@ export default function Administration() {
               <div className="administration-map">
                 <h2 id="employee-routing-map-title">Employee Reporting Structure</h2>
                 <img
-                  src={employeeRoutingMap}
-                  alt="United Bulaqi Khel Enterprises employee reporting structure"
+                  src={structureImage}
+                  alt="United Bulaqi Khel Enterprises leadership and reporting structure"
+                  onError={() => setStructureImage(defaultStructureImage)}
                 />
               </div>
             </div>

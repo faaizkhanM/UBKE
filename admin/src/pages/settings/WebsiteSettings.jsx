@@ -7,6 +7,8 @@ import {
     uploadHeroVideo,
 } from "../../services/websiteSettingService";
 
+import AdministrationImageCard from "./AdministrationImageCard";
+
 import "./WebsiteSettings.css";
 
 export default function WebsiteSettings() {
@@ -287,6 +289,15 @@ const handleVideoUpload = async () => {
             </div>
         </div>
     </div>
+{/* ================= ADMINISTRATION IMAGE ================= */}
+
+<AdministrationImageCard
+    image={settings.administrationImage}
+    onUploaded={(administrationImage) =>
+        setSettings((prev) => ({ ...prev, administrationImage }))
+    }
+/>
+
 {/* ================= HERO VIDEO ================= */}
 
 <div className="settings-card">
