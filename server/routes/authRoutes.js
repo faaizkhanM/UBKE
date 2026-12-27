@@ -10,7 +10,11 @@ const {
   resetPassword,
 } = require("../controllers/authController");
 
-router.post("/register", register);
+const { protect } = require("../middleware/authMiddleware");
+const { admin } = require("../middleware/adminMiddleware");
+
+// Creates admin portal accounts with any role, so Super Admin only
+router.post("/register", protect, admin, register);
 
 router.post("/login", login);
 
