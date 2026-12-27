@@ -9,9 +9,11 @@ const {
   createEmployee,
   updateEmployee,
   deleteEmployee,
+  reorderEmployees,
 } = require("../controllers/employeeController");
 
 const { protect } = require("../middleware/authMiddleware");
+const { admin } = require("../middleware/adminMiddleware");
 
 const upload = require("../middleware/uploadMiddleware");
 
@@ -41,6 +43,10 @@ router.post(
   upload.single("profileImage"),
   createEmployee
 );
+
+// Save display order
+// IMPORTANT: This must come BEFORE /:id
+router.put("/reorder", protect, admin, reorderEmployees);
 
 // Update employee
 router.put(

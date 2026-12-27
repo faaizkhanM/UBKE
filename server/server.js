@@ -14,7 +14,10 @@ dotenv.config();
 const express = require("express");
 const cors = require("cors");
 
+const mongoose = require("mongoose");
+
 const connectDB = require("./config/db");
+const seedEquipment = require("./seed/equipmentSeed");
 
 const authRoutes = require("./routes/authRoutes");
 const mineralRoutes = require("./routes/mineralRoutes");
@@ -28,6 +31,7 @@ const jobRoutes = require("./routes/jobRoutes");
 const jobApplicationRoutes = require("./routes/jobApplicationRoutes");
 
 const contactRoutes = require("./routes/contactRoutes");
+const equipmentRoutes = require("./routes/equipmentRoutes");
 
 
 // website settings routes
@@ -36,6 +40,7 @@ const websiteSettingRoutes = require("./routes/websiteSettingRoutes");
 const app = express();
 
 // Connect Database
+mongoose.connection.once("open", seedEquipment);
 connectDB();
 
 // Trust proxy headers behind cPanel Passenger / Apache mod_proxy
@@ -119,6 +124,8 @@ app.use("/api/jobs", jobRoutes);
 app.use("/api/job-applications", jobApplicationRoutes);
 
 app.use("/api/contact", contactRoutes);
+
+app.use("/api/equipments", equipmentRoutes);
 
 // website settings routes
 app.use("/api/website-settings", websiteSettingRoutes);

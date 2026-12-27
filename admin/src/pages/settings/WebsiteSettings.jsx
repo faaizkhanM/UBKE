@@ -8,6 +8,7 @@ import {
 } from "../../services/websiteSettingService";
 
 import AdministrationImageCard from "./AdministrationImageCard";
+import ChairmanSectionCard from "./ChairmanSectionCard";
 
 import "./WebsiteSettings.css";
 
@@ -297,6 +298,10 @@ const handleVideoUpload = async () => {
         setSettings((prev) => ({ ...prev, administrationImage }))
     }
 />
+
+{/* ================= CHAIRMAN'S SECTION ================= */}
+
+<ChairmanSectionCard initialSection={settings.chairmanSection} />
 
 {/* ================= HERO VIDEO ================= */}
 

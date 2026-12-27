@@ -1,6 +1,7 @@
 const WebsiteSetting = require("../models/WebsiteSetting");
 
 const cloudinary = require("../config/cloudinary");
+const destroyImage = require("../utils/destroyImage");
 
 const fs = require("fs");
 
@@ -217,24 +218,6 @@ exports.uploadHeroVideo = async (req, res) => {
 // Upload Administration Image
 // ======================================
 
-const destroyImage = async (public_id) => {
-
-    if (!public_id) return;
-
-    try {
-
-        await cloudinary.uploader.destroy(public_id);
-
-    }
-
-    catch (err) {
-
-        console.error("Failed to delete Cloudinary image:", err);
-
-    }
-
-};
-
 exports.uploadAdministrationImage = async (req, res) => {
 
     if (!req.file) {
@@ -294,6 +277,153 @@ exports.uploadAdministrationImage = async (req, res) => {
         console.error(err);
 
         await destroyImage(newImage.public_id);
+
+        res.status(500).json({
+
+            success: false,
+
+            message: err.message,
+
+        });
+
+    }
+
+};
+
+// ======================================
+// Update Chairman's Section
+// ======================================
+
+exports.updateChairmanSection = async (req, res) => {
+
+    try {
+
+        const body = req.body || {};
+
+        const settings =
+            (await WebsiteSetting.findOne()) || new WebsiteSetting();
+
+        const section = settings.chairmanSection;
+
+        for (const key of ["heading", "name", "title", "message"]) {
+
+            if (body[key] !== undefined) section[key] = body[key];
+
+        }
+
+        if (!section.heading?.trim() || !section.name?.trim()) {
+
+            await destroyImage(req.file?.filename);
+
+            return res.status(400).json({
+
+                success: false,
+
+                message: "Heading and name are required.",
+
+            });
+
+        }
+
+        if (body.visible !== undefined) {
+
+            section.visible = String(body.visible) === "true";
+
+        }
+
+        const oldPublicId = section.image?.public_id;
+
+        const imageChanged = Boolean(req.file) || body.removeImage === "true";
+
+        if (imageChanged) {
+
+            section.image = {
+
+                url: req.file?.path || "",
+
+                public_id: req.file?.filename || "",
+
+            };
+
+        }
+
+        section.saved = true;
+
+        await settings.save();
+
+        if (imageChanged) await destroyImage(oldPublicId);
+
+        res.status(200).json({
+
+            success: true,
+
+            message: "Chairman's Section saved successfully.",
+
+            chairmanSection: settings.chairmanSection,
+
+        });
+
+    }
+
+    catch (err) {
+
+        console.error(err);
+
+        await destroyImage(req.file?.filename);
+
+        res.status(500).json({
+
+            success: false,
+
+            message: err.message,
+
+        });
+
+    }
+
+};
+
+// ======================================
+// Delete Chairman's Section
+// Clears the content and hides it until it is saved again
+// ======================================
+
+exports.deleteChairmanSection = async (req, res) => {
+
+    try {
+
+        const settings =
+            (await WebsiteSetting.findOne()) || new WebsiteSetting();
+
+        const oldPublicId = settings.chairmanSection.image?.public_id;
+
+        settings.chairmanSection = {
+
+            saved: true,
+
+            visible: false,
+
+        };
+
+        await settings.save();
+
+        await destroyImage(oldPublicId);
+
+        res.status(200).json({
+
+            success: true,
+
+            message: "Chairman's Section deleted successfully.",
+
+            chairmanSection: settings.chairmanSection,
+
+        });
+
+    }
+
+    catch (err) {
+
+        console.error(err);
 
         res.status(500).json({
 

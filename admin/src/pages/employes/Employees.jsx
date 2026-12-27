@@ -20,6 +20,8 @@ import {
   FaSearch,
 } from "react-icons/fa";
 
+import BoardOrderCard from "./BoardOrderCard";
+
 import "./Employees.css";
 
 export default function Employees() {
@@ -151,6 +153,8 @@ export default function Employees() {
           </button>
 
         </div>
+
+        <BoardOrderCard onSaved={loadEmployees} />
 
         <div className="employee-filters">
 

@@ -1,6 +1,7 @@
 import OperationHero from "./OperationHero";
 import OperationProcess from "./OperationProcess";
 import OperationContent from "./OperationContent";
+import EquipmentSection from "../../components/home/Equipment/Equipment";
 
 import "./Operations.css";
 
@@ -21,6 +22,10 @@ export default function Operations() {
             {/* Main Operations */}
 
             <OperationContent />
+
+            {/* Equipment */}
+
+            <EquipmentSection />
 
         </>
 

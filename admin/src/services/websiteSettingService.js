@@ -54,6 +54,36 @@ export const uploadAdministrationImage = async (imageFile) => {
 };
 
 // ======================================
+// Chairman's Section
+// ======================================
+
+export const updateChairmanSection = async (formData) => {
+
+    const response = await api.put(
+        "/website-settings/chairman-section",
+        formData,
+        {
+            headers: {
+                "Content-Type": "multipart/form-data",
+            },
+        }
+    );
+
+    return response.data;
+
+};
+
+export const deleteChairmanSection = async () => {
+
+    const response = await api.delete(
+        "/website-settings/chairman-section"
+    );
+
+    return response.data;
+
+};
+
+// ======================================
 // Update Hero Video
 // ======================================
 

@@ -1,4 +1,11 @@
 const Employee = require("../models/Employee");
+const reorder = require("../utils/reorder");
+
+// =======================================
+// Save Display Order
+// =======================================
+
+exports.reorderEmployees = reorder(Employee, "order");
 
 // =======================================
 // Get Employees

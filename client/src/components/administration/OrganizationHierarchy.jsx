@@ -1,3 +1,5 @@
+import ChairmanSection from "./ChairmanSection";
+
 import "./OrganizationHierarchy.css";
 
 const departmentColors = [
@@ -14,6 +16,7 @@ export default function OrganizationHierarchy({
   office,
   title,
   variant = "hierarchy",
+  chairmanSection,
 }) {
   if (!employees || employees.length === 0) return null;
 
@@ -78,14 +81,24 @@ export default function OrganizationHierarchy({
   const designation = (employee) =>
     (employee.designation || "").toLowerCase();
 
-  const directors = employees.filter((employee) => {
-    const d = designation(employee);
+  const isChairman = (employee) =>
+    designation(employee).startsWith("chairman");
 
-    return (
-      d.includes("director") ||
-      d.includes("chairman")
+  // Display order comes from the admin portal; on a tie the Chairman is first
+  const directors = employees
+    .filter((employee) => {
+      const d = designation(employee);
+
+      return (
+        d.includes("director") ||
+        d.includes("chairman")
+      );
+    })
+    .sort(
+      (a, b) =>
+        (a.order || 0) - (b.order || 0) ||
+        isChairman(b) - isChairman(a)
     );
-  });
 
   const managingDirector = employees.find((employee) => {
     const d = designation(employee);
@@ -337,6 +350,16 @@ export default function OrganizationHierarchy({
 
           </div>
         )}
+
+
+        {/* ============================================
+            CHAIRMAN'S SECTION
+        ============================================ */}
+
+        <ChairmanSection
+          section={chairmanSection}
+          employee={directors.find(isChairman)}
+        />
 
 
         {/* ============================================

@@ -51,6 +51,13 @@ const AddProject = lazy(() => import("./pages/projects/AddProject"));
 const EditProject = lazy(() => import("./pages/projects/EditProject"));
 const ViewProject = lazy(() => import("./pages/projects/ViewProject"));
 
+// -----------------------------------
+// Equipment
+// -----------------------------------
+
+const Equipment = lazy(() => import("./pages/equipment/Equipment"));
+const EquipmentForm = lazy(() => import("./pages/equipment/EquipmentForm"));
+
 const Jobs = lazy(() => import("./pages/careers/Jobs"));
 const CreateJob = lazy(() => import("./pages/careers/CreateJob"));
 const EditJob = lazy(() => import("./pages/careers/EditJob"));
@@ -388,6 +395,39 @@ function App() {
             }
           />
 
+          {/* Equipment */}
+          <Route
+            path="/equipment"
+            element={
+              <ProtectedRoute>
+                <Equipment />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/equipment/add"
+            element={
+              <ProtectedRoute>
+                <EquipmentForm />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/equipment/edit/:id"
+            element={
+              <ProtectedRoute>
+                <EquipmentForm />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/equipments"
+            element={<Navigate to="/equipment" replace />}
+          />
+
           {/* Sustainability Events */}
           <Route
             path="/sustainability"
@@ -444,10 +484,11 @@ function App() {
             }
           />
 
-          {/* C-05: Wildcard catch-all MUST be the very last route */}
+          {/* C-05: Wildcard catch-all MUST be the very last route.
+              Dashboard is protected, so signed-out users still reach login. */}
           <Route
             path="*"
-            element={<Navigate to="/login" replace />}
+            element={<Navigate to="/dashboard" replace />}
           />
 
         </Routes>

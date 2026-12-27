@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { FaTimes, FaCheckCircle } from "react-icons/fa";
 
+import EquipmentImage from "./EquipmentImage";
+
 import "./Equipment.css";
 
 export default function EquipmentModal({
@@ -44,10 +46,7 @@ export default function EquipmentModal({
 
         <div className="equipment-modal-image">
 
-          <img
-            src={equipment.image}
-            alt={equipment.name}
-          />
+          <EquipmentImage equipment={equipment} />
 
         </div>
 
@@ -63,23 +62,39 @@ export default function EquipmentModal({
 
           <p>{equipment.description}</p>
 
-          <h4>Applications</h4>
+          <p className="equipment-modal-status">
+            <strong>Status:</strong> {equipment.status}
+          </p>
 
-          <ul>
+          {equipment.specs?.length > 0 && (
+            <>
+              <h4>Specifications</h4>
 
-            {equipment.applications.map((item, index) => (
+              <dl className="equipment-specs">
+                {equipment.specs.map((spec, index) => (
+                  <div key={index}>
+                    <dt>{spec.label}</dt>
+                    <dd>{spec.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </>
+          )}
 
-              <li key={index}>
+          {equipment.applications?.length > 0 && (
+            <>
+              <h4>Applications</h4>
 
-                <FaCheckCircle />
-
-                {item}
-
-              </li>
-
-            ))}
-
-          </ul>
+              <ul>
+                {equipment.applications.map((item, index) => (
+                  <li key={index}>
+                    <FaCheckCircle />
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
 
         </div>
       </div>

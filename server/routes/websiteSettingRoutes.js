@@ -7,9 +7,13 @@ const {
     updateWebsiteSettings,
     uploadHeroVideo,
     uploadAdministrationImage,
+    updateChairmanSection,
+    deleteChairmanSection,
 } = require("../controllers/websiteSettingController");
 
 const { protect } = require("../middleware/authMiddleware");
+const { admin } = require("../middleware/adminMiddleware");
+const imageUpload = require("../middleware/imageUpload");
 
 const uploadVideo = require("../middleware/videoUploadMiddleware");
 const uploadAdministrationImageFile = require("../middleware/administrationImageUpload");
@@ -44,6 +48,22 @@ router.put(
     protect,
     uploadAdministrationImageFile,
     uploadAdministrationImage
+);
+
+// Chairman's Section
+router.put(
+    "/chairman-section",
+    protect,
+    admin,
+    imageUpload("Chairman", "chairmanImage"),
+    updateChairmanSection
+);
+
+router.delete(
+    "/chairman-section",
+    protect,
+    admin,
+    deleteChairmanSection
 );
 
 module.exports = router;

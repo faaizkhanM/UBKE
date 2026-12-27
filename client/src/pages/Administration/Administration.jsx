@@ -18,6 +18,7 @@ export default function Administration() {
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
   const [structureImage, setStructureImage] = useState(defaultStructureImage);
+  const [chairmanSection, setChairmanSection] = useState(null);
 
   useEffect(() => {
     fetchEmployees();
@@ -41,6 +42,7 @@ export default function Administration() {
         settingsData?.settings?.administrationImage?.url ||
           defaultStructureImage
       );
+      setChairmanSection(settingsData?.settings?.chairmanSection || null);
     } catch (err) {
       console.error("Failed to load employees:", err);
     } finally {
@@ -144,6 +146,7 @@ export default function Administration() {
             office="Head Office"
             employees={headOfficeEmployees}
             variant="hierarchy"
+            chairmanSection={chairmanSection}
           />
 
           <section className="administration-map-section chitral-map-section" aria-labelledby="chitral-map-title">

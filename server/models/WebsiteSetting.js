@@ -49,6 +49,62 @@ const websiteSettingSchema = new mongoose.Schema(
       },
     },
 
+    // Chairman's Section on /administration. Until it is saved for the first
+    // time the website uses the Chairman's employee record instead.
+    chairmanSection: {
+      saved: {
+        type: Boolean,
+        default: false,
+      },
+
+      visible: {
+        type: Boolean,
+        default: true,
+      },
+
+      heading: {
+        type: String,
+        default: "Chairman's Section",
+        trim: true,
+      },
+
+      name: {
+        type: String,
+        default: "",
+        trim: true,
+      },
+
+      title: {
+        type: String,
+        default: "",
+        trim: true,
+      },
+
+      message: {
+        type: String,
+        default: "",
+        trim: true,
+      },
+
+      image: {
+        url: {
+          type: String,
+          default: "",
+        },
+
+        public_id: {
+          type: String,
+          default: "",
+        },
+      },
+    },
+
+    // Set once the default equipment has been inserted
+    equipmentSeeded: {
+      type: Boolean,
+      default: false,
+    },
+
     aboutStats: {
       yearsExperience: {
         type: Number,

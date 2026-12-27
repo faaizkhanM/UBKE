@@ -108,8 +108,8 @@
 
 .directors-row {
   display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: center;
   gap: 18px;
 }
 
@@ -118,7 +118,8 @@
   align-items: center;
   gap: 14px;
 
-  min-width: 270px;
+  width: 340px;
+  max-width: 100%;
 
   padding: 15px 20px;
 
@@ -358,6 +359,34 @@
   line-height: 1.9;
 
   text-align: left;
+}
+
+
+/* =====================================================
+   CHAIRMAN'S SECTION
+===================================================== */
+
+.chairman-section .leadership-label h3 {
+  margin: 0;
+
+  font-size: inherit;
+  font-weight: inherit;
+
+  text-transform: uppercase;
+}
+
+.chairman-section .role-label {
+  text-transform: uppercase;
+}
+
+.chairman-section .md-message > p {
+  white-space: pre-line;
+}
+
+.md-profile-card.no-message {
+  grid-template-columns: 1fr;
+
+  max-width: 480px;
 }
 
 

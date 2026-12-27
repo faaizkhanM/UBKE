@@ -1,3 +1,5 @@
+import EquipmentImage from "./EquipmentImage";
+
 import "./Equipment.css";
 
 export default function EquipmentCard({
@@ -11,16 +13,19 @@ export default function EquipmentCard({
     >
       <div className="equipment-image">
 
-        <img
-          src={equipment.image}
-          alt={equipment.name}
-        />
+        <EquipmentImage equipment={equipment} />
 
       </div>
 
       <div className="equipment-card-footer">
 
         <h4>{equipment.name}</h4>
+
+        <span
+          className={`equipment-status ${equipment.status === "Operational" ? "operational" : ""}`}
+        >
+          {equipment.status}
+        </span>
 
       </div>
 
