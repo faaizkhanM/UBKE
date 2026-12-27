@@ -1,5 +1,5 @@
-const bcrypt = require("bcryptjs");
-const Otp = require("../models/Otp");
+const crypto = require("crypto");
+const PasswordReset = require("../models/PasswordReset");
 const sendEmail = require("../utils/sendEmail");
 
 const User = require("../models/User");
@@ -159,48 +159,78 @@ exports.login = async (req, res) => {
 
 
 // =====================================
-// Forgot Password
+// Password Reset Helpers
 // =====================================
 
-exports.forgotPassword = async (req, res) => {
-  try {
-    const { email } = req.body;
+const CODE_TTL_MS = 10 * 60 * 1000;
+const MAX_ATTEMPTS = 5;
+const RESEND_COOLDOWN_MS = 60 * 1000;
+const SEND_WINDOW_MS = 60 * 60 * 1000;
+const MAX_CODES_PER_WINDOW = 5;
+const MIN_PASSWORD_LENGTH = 6;
 
-    const user = await User.findOne({ email });
+const INVALID_CODE = "Invalid or expired OTP.";
 
-    if (!user) {
-      return res.status(404).json({
-        message: "No account found with this email.",
-      });
+// Anything but a string is rejected so query operators never reach MongoDB
+const readEmail = (value) =>
+  typeof value === "string" ? value.trim().toLowerCase() : "";
+
+const hashCode = (email, code) =>
+  crypto
+    .createHmac("sha256", process.env.JWT_SECRET)
+    .update(`password-reset:${email}:${code}`)
+    .digest("hex");
+
+const sendResetCode = async (email) => {
+  const user = await User.findOne({ email, isActive: true });
+  if (!user) return;
+
+  const now = new Date();
+
+  await PasswordReset.updateOne(
+    { email },
+    { $setOnInsert: { windowStart: now, sentCount: 0, lastSentAt: new Date(0) } },
+    { upsert: true }
+  );
+
+  await PasswordReset.updateOne(
+    { email, windowStart: { $lte: new Date(now - SEND_WINDOW_MS) } },
+    { $set: { windowStart: now, sentCount: 0 } }
+  );
+
+  const code = crypto.randomInt(100000, 1000000).toString();
+
+  // Matches only when a new code is allowed, so parallel requests send one
+  const allowed = await PasswordReset.findOneAndUpdate(
+    {
+      email,
+      sentCount: { $lt: MAX_CODES_PER_WINDOW },
+      lastSentAt: { $lte: new Date(now - RESEND_COOLDOWN_MS) },
+    },
+    {
+      $set: {
+        codeHash: hashCode(email, code),
+        expiresAt: new Date(now.getTime() + CODE_TTL_MS),
+        attempts: 0,
+        lastSentAt: now,
+      },
+      $inc: { sentCount: 1 },
     }
+  );
 
-    // Delete old OTP if it exists
-    await Otp.deleteMany({ email });
+  if (!allowed) return;
 
-    // Generate 6-digit OTP
-    const otp = Math.floor(
-      100000 + Math.random() * 900000
-    ).toString();
-
-    // Save OTP
-    await Otp.create({
-      email,
-      otp,
-      expiresAt: new Date(Date.now() + 10 * 60 * 1000), // 10 minutes
-    });
-
-    // Send Email
-    await sendEmail(
-      email,
-      "UBKE Password Reset OTP",
-      `
+  await sendEmail(
+    email,
+    "UBKE Password Reset OTP",
+    `
       <div style="font-family:Arial;padding:20px">
           <h2>UBKE Admin Portal</h2>
 
           <p>Your OTP for password reset is:</p>
 
           <h1 style="letter-spacing:5px;color:#D4AF37">
-              ${otp}
+              ${code}
           </h1>
 
           <p>
@@ -214,21 +244,69 @@ exports.forgotPassword = async (req, res) => {
           </p>
       </div>
       `
-    );
-
-    res.json({
-      success: true,
-      message: "OTP sent successfully.",
-    });
-  } catch (err) {
-    console.error(err);
-
-    res.status(500).json({
-      message: err.message,
-    });
-  }
+  );
 };
 
+// Every check uses up an attempt before comparing, so parallel guesses cannot
+// exceed the limit. Returns the matching record or null.
+const checkResetCode = async (body) => {
+  const email = readEmail(body?.email);
+  const code = typeof body?.otp === "string" ? body.otp.trim() : "";
+
+  if (!email || !/^\d{6}$/.test(code)) return null;
+
+  const record = await PasswordReset.findOneAndUpdate(
+    {
+      email,
+      codeHash: { $type: "string" },
+      expiresAt: { $gt: new Date() },
+      attempts: { $lt: MAX_ATTEMPTS },
+    },
+    { $inc: { attempts: 1 } }
+  );
+
+  if (!record) return null;
+
+  const matches = crypto.timingSafeEqual(
+    Buffer.from(record.codeHash, "hex"),
+    Buffer.from(hashCode(email, code), "hex")
+  );
+
+  return matches ? record : null;
+};
+
+const resetFailed = (res, err) => {
+  console.error("Password reset error:", err);
+
+  res.status(500).json({
+    message: "Something went wrong. Please try again.",
+  });
+};
+
+// =====================================
+// Forgot Password
+// =====================================
+
+exports.forgotPassword = (req, res) => {
+  const email = readEmail(req.body?.email);
+
+  if (!email) {
+    return res.status(400).json({
+      message: "Please enter your email.",
+    });
+  }
+
+  // Respond before looking the account up, so neither the answer nor its
+  // timing shows whether the email is registered
+  res.json({
+    success: true,
+    message: "If an account exists for this email, an OTP has been sent.",
+  });
+
+  sendResetCode(email).catch((err) =>
+    console.error("Failed to send password reset OTP:", err)
+  );
+};
 
 // =====================================
 // Verify OTP
@@ -236,24 +314,9 @@ exports.forgotPassword = async (req, res) => {
 
 exports.verifyOtp = async (req, res) => {
   try {
-    const { email, otp } = req.body;
-
-    const otpRecord = await Otp.findOne({
-      email,
-      otp,
-    });
-
-    if (!otpRecord) {
+    if (!(await checkResetCode(req.body))) {
       return res.status(400).json({
-        message: "Invalid OTP",
-      });
-    }
-
-    if (otpRecord.expiresAt < new Date()) {
-      await Otp.deleteMany({ email });
-
-      return res.status(400).json({
-        message: "OTP has expired",
+        message: INVALID_CODE,
       });
     }
 
@@ -261,13 +324,8 @@ exports.verifyOtp = async (req, res) => {
       success: true,
       message: "OTP Verified Successfully",
     });
-
   } catch (err) {
-    console.error(err);
-
-    res.status(500).json({
-      message: err.message,
-    });
+    resetFailed(res, err);
   }
 };
 
@@ -277,37 +335,34 @@ exports.verifyOtp = async (req, res) => {
 
 exports.resetPassword = async (req, res) => {
   try {
+    const newPassword = req.body?.newPassword;
 
-    const {
-      email,
-      otp,
-      newPassword,
-    } = req.body;
-
-    const otpRecord = await Otp.findOne({
-      email,
-      otp,
-    });
-
-    if (!otpRecord) {
+    if (
+      typeof newPassword !== "string" ||
+      newPassword.length < MIN_PASSWORD_LENGTH
+    ) {
       return res.status(400).json({
-        message: "Invalid OTP",
+        message: `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`,
       });
     }
 
-    if (otpRecord.expiresAt < new Date()) {
-      return res.status(400).json({
-        message: "OTP Expired",
-      });
-    }
+    const record = await checkResetCode(req.body);
 
-    const user = await User.findOne({
-      email,
-    });
+    // Clearing the hash claims the code, so it can only be used once
+    const claimed =
+      record &&
+      (await PasswordReset.findOneAndUpdate(
+        { _id: record._id, codeHash: record.codeHash },
+        { $set: { codeHash: null } }
+      ));
+
+    const user =
+      claimed &&
+      (await User.findOne({ email: record.email, isActive: true }));
 
     if (!user) {
-      return res.status(404).json({
-        message: "User not found",
+      return res.status(400).json({
+        message: INVALID_CODE,
       });
     }
 
@@ -315,20 +370,11 @@ exports.resetPassword = async (req, res) => {
 
     await user.save();
 
-    await Otp.deleteMany({
-      email,
-    });
-
     res.json({
       success: true,
       message: "Password Updated Successfully",
     });
-
   } catch (err) {
-    console.error(err);
-
-    res.status(500).json({
-      message: err.message,
-    });
+    resetFailed(res, err);
   }
 };
