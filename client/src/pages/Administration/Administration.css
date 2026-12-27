@@ -1,0 +1,282 @@
+/* ===========================================
+   Administration Hero
+=========================================== */
+
+.administration-hero{
+
+    position:relative;
+
+    height:55vh;
+
+    min-height:420px;
+
+    display:flex;
+
+    align-items:center;
+
+    background-size:cover;
+
+    background-position:center;
+
+    background-repeat:no-repeat;
+
+}
+
+.administration-hero .overlay{
+
+    position:absolute;
+
+    inset:0;
+
+    background:linear-gradient(
+        rgba(10,10,10,.70),
+        rgba(10,10,10,.60)
+    );
+
+}
+
+.administration-hero .container{
+
+    position:relative;
+
+    z-index:2;
+
+}
+
+.hero-content{
+
+    max-width:760px;
+
+    color:#fff;
+
+}
+
+.hero-content h1{
+
+    font-size:clamp(3rem, 6vw, 4.25rem);
+
+    font-weight:800;
+
+    line-height:1.1;
+
+    margin-bottom:0;
+
+}
+
+/* ===========================================
+   Page Background
+=========================================== */
+
+.administration-page{
+
+    background:#f8f9fa;
+
+}
+
+/* ===========================================
+   Loading
+=========================================== */
+
+.spinner-border{
+
+    width:3rem;
+
+    height:3rem;
+
+}
+
+/* ===========================================
+   Section Spacing
+=========================================== */
+
+.employee-section{
+
+    background:#fff;
+
+}
+
+.employee-section:nth-child(even){
+
+    background:#fafafa;
+
+}
+
+/* ===========================================
+   Organization Maps
+=========================================== */
+
+.administration-map-section {
+
+    padding: 64px 0 20px;
+
+    background: #fff;
+
+}
+
+.chitral-map-section {
+
+    padding-top: 20px;
+
+    padding-bottom: 64px;
+
+}
+
+.administration-map {
+
+    max-width: 1100px;
+
+    margin: 0 auto;
+
+    padding: 28px;
+
+    background: #fff;
+
+    border: 1px solid #e5e5df;
+
+    box-shadow: 0 14px 35px rgba(0, 0, 0, .08);
+
+}
+
+.administration-map h2 {
+
+    margin: 0 0 22px;
+
+    color: #1e4d3b;
+
+    font-size: 24px;
+
+    font-weight: 800;
+
+    text-align: center;
+
+}
+
+.administration-map img {
+
+    display: block;
+
+    width: 100%;
+
+    height: auto;
+
+}
+
+/* ===========================================
+   Responsive
+=========================================== */
+
+@media(max-width:1200px){
+
+    .hero-content h1{
+
+        font-size:56px;
+
+    }
+
+}
+
+@media(max-width:992px){
+
+    .administration-hero{
+
+        height:48vh;
+
+        min-height:380px;
+
+    }
+
+    .hero-content h1{
+
+        font-size:46px;
+
+    }
+
+    .hero-content p{
+
+        font-size:17px;
+
+    }
+
+}
+
+@media(max-width:768px){
+
+    .administration-hero{
+
+        height:42vh;
+
+        min-height:330px;
+
+    }
+
+    .hero-content{
+
+        text-align:center;
+
+        margin:auto;
+
+    }
+
+    .hero-content h1{
+
+        font-size:36px;
+
+    }
+
+    .hero-content p{
+
+        font-size:16px;
+
+        line-height:1.7;
+
+    }
+
+}
+
+@media(max-width:576px){
+
+    .administration-map-section {
+
+        padding: 42px 0 12px;
+
+    }
+
+    .chitral-map-section {
+
+        padding-top: 12px;
+
+        padding-bottom: 42px;
+
+    }
+
+    .administration-map {
+
+        padding: 16px;
+
+    }
+
+    .administration-map h2 {
+
+        font-size: 20px;
+
+    }
+
+    .administration-hero{
+
+        min-height:300px;
+
+    }
+
+    .hero-content h1{
+
+        font-size:30px;
+
+    }
+
+    .hero-content p{
+
+        font-size:15px;
+
+    }
+
+}

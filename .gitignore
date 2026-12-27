@@ -1,0 +1,28 @@
+# Secrets / environment
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules/
+
+# Build output and deployment bundles
+dist/
+/deploy/
+*.zip
+*.tar.gz
+
+# Runtime uploads
+/server/uploads/
+
+# Local scripts containing hardcoded credentials or tokens
+/server/seed-admin.js
+/server/test-*.js
+/server/tmp-*
+
+# Logs / OS / editor
+*.log
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
