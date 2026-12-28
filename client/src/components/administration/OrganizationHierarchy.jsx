@@ -270,6 +270,11 @@ export default function OrganizationHierarchy({
         )}
 
 
+        <ChairmanSection
+          section={chairmanSection}
+          employee={directors.find(isChairman)}
+        />
+
         {/* ============================================
             MANAGING DIRECTOR + MESSAGE
         ============================================ */}
@@ -356,10 +361,7 @@ export default function OrganizationHierarchy({
             CHAIRMAN'S SECTION
         ============================================ */}
 
-        <ChairmanSection
-          section={chairmanSection}
-          employee={directors.find(isChairman)}
-        />
+
 
 
         {/* ============================================
